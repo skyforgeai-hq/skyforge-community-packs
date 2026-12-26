@@ -1,39 +1,60 @@
-# Runs on every pull request, with the checks from main, a read-only token and no secrets. "Check pack" is required
-# to merge (ruleset Protect main), so it must always run: no path filter and no condition on the job.
-# A pull request can change this file for its own run: never approve the run of one that touches .github/. That can't
-# publish anything by itself: publish.sh checks each pack again on the maintainer's computer before it signs.
-# So in the repo's Settings, Actions, General: require approval for all external contributors.
-# Don't change this to pull_request_target.
+# Runs by itself on every pull request. "Check pack" is required to merge (ruleset Protect main), so it must always
+# run: no path filter and no condition on the job.
+#
+# pull_request_target uses this file and the scripts from main, so a pull request can't change its own checks. It's only
+# safe because of three rules. Keep them:
+#   1. Nothing from the pull request is ever run, installed or sourced. Its files are only read.
+#   2. A read-only token, no secrets, no cache.
+#   3. Text from the pull request goes in through env, never into a script with ${{ }}.
+# "pull_request" is here for one merge only, because main doesn't have the other one yet. Remove it after that.
 name: Check pack
 on:
   pull_request:
     branches: [main]
+  pull_request_target:
+    branches: [main]
 permissions:
   contents: read
+concurrency:
+  group: check-${{ github.event_name }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 jobs:
   check:
     name: Check pack
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      AUTHOR: ${{ github.event.pull_request.user.login }}
+      BASE: ${{ github.event.pull_request.base.sha }}
+      HEAD: ${{ github.event.pull_request.head.sha }}
+      NUMBER: ${{ github.event.pull_request.number }}
+      FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
     steps:
       - uses: actions/checkout@v5
         with: { ref: "${{ github.event.pull_request.base.sha }}", path: main, fetch-depth: 0, persist-credentials: false }
-      - uses: actions/checkout@v5
-        with: { ref: "${{ github.event.pull_request.head.sha }}", path: pr, fetch-depth: 0, persist-credentials: false }
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
+      # As plain files: no symlinks, hooks or submodules
+      - name: Get the pull request's files, to read
+        run: |
+          git -C main fetch -q --no-tags --no-recurse-submodules origin "refs/pull/$NUMBER/head"
+          git -C main -c core.symlinks=false -c core.hooksPath=/dev/null worktree add -q --detach ../pr "$HEAD"
       - name: What changed
         id: changed
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          git -C pr fetch -q "$PWD/main" HEAD
-          git -C pr diff --name-only --no-renames "$BASE...$HEAD" > changed.txt
-          git -C pr diff --name-only --no-renames --diff-filter=d "$BASE...$HEAD" -- submissions ':!submissions/.gitkeep' > sent.txt
+          git -C main diff --name-only --no-renames "$BASE...$HEAD" > changed.txt
+          git -C main diff --name-only --no-renames --diff-filter=d "$BASE...$HEAD" -- submissions ':!submissions/.gitkeep' > sent.txt
           cat changed.txt
           if [ -s sent.txt ]; then echo "pack=yes" >> "$GITHUB_OUTPUT"; fi
-      # A pack someone sends
+      # From outside: a pack, or a better text in the README. Never the checks, the site or the published list
+      - name: Only a pack
+        if: env.FORK == 'true'
+        run: |
+          if grep -vE '^(submissions/|README\.md$)' changed.txt > other.txt; then
+            echo "::error::Only maintainers change these. Please send only your pack, in submissions/:"
+            cat other.txt
+            exit 1
+          fi
       - name: Get SkyForge
         if: steps.changed.outputs.pack == 'yes'
         run: |
@@ -41,11 +62,6 @@ jobs:
           skyforge --help 2>&1 | grep -q "skyforge pack" || { echo "::error::Sharing packs opens with the next SkyForge release. Please send this again then."; exit 1; }
       - name: Check the pack
         if: steps.changed.outputs.pack == 'yes'
-        env:
-          AUTHOR: ${{ github.event.pull_request.user.login }}
         run: node main/scripts/check.mjs main pr "$AUTHOR" < changed.txt
-      # Always: nobody but a maintainer changes what's published
       - name: Check the published list
-        run: |
-          [ -f main/scripts/check-list.mjs ] || { echo "main has no check-list.mjs yet"; exit 0; }
-          node main/scripts/check-list.mjs pr main
+        run: node main/scripts/check-list.mjs pr main
