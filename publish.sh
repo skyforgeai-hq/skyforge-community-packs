@@ -32,4 +32,4 @@ for pack in submissions/*.skyforge; do
 done
 sky pack registry index "$PWD/public/community" --key "$key"
 echo
-echo "Now commit and push. It's live a minute later."
+echo "Now commit, push and merge. The site reads it from GitHub: live in about 5 minutes, without a deploy."

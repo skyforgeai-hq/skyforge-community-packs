@@ -1,8 +1,8 @@
 {
-  "name": "skyforgeai-community-packs",
+  "name": "skyforge-community-packs",
   "private": true,
   "license": "Apache-2.0",
-  "description": "https://packs.skyforgeai.app/community: packs people share, served by the Cloudflare Worker skyforgeai-community-packs",
-  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev --port 8788" },
+  "description": "https://packs.skyforgeai.app/community: packs people share, served by the Cloudflare Worker skyforge-community-packs",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev --port 8788", "test": "node --test test/worker.test.mjs" },
   "devDependencies": { "wrangler": "4.173.1" }
 }

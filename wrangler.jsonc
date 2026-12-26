@@ -1,12 +1,20 @@
-// https://packs.skyforgeai.app/community/*: packs people share under their own name. Static files only.
+// https://packs.skyforgeai.app/community/*: packs people share under their own name.
 // The rest of packs.skyforgeai.app is the Worker skyforge-packs (repo skyforgeai-hq/skyforge-packs). This route is
 // more specific than that Worker's domain, and routes win over custom domains, so /community/* is answered here.
-// Deployed by Cloudflare (Workers Builds) on every push to main, with: npx wrangler deploy
+// src/worker.js reads the packs from this repo on GitHub, so publishing a pack needs no deploy. Only a change to the
+// Worker does: in Cloudflare, Settings, Build, Build watch paths includes src/*, wrangler.jsonc and package*.json.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "skyforge-community-packs",
+  "main": "./src/worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "routes": [{ "pattern": "packs.skyforgeai.app/community/*", "zone_name": "skyforgeai.app" }],
-  "assets": { "directory": "./public" }
+  // The copy from the last deploy, for when GitHub can't be read
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  "vars": {
+    "SOURCE": "https://raw.githubusercontent.com/skyforgeai-hq/skyforge-community-packs/main/public/community",
+    "KEY": "ed25519:kmcA1oIezScmo2EYHbgHxwqh33MF8dGia0X9tmukdjI="
+  },
+  "observability": { "enabled": true }
 }
