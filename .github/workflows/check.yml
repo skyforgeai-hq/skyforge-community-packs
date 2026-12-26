@@ -6,11 +6,8 @@
 #   1. Nothing from the pull request is ever run, installed or sourced. Its files are only read.
 #   2. A read-only token, no secrets, no cache.
 #   3. Text from the pull request goes in through env, never into a script with ${{ }}.
-# "pull_request" is here for one merge only, because main doesn't have the other one yet. Remove it after that.
 name: Check pack
 on:
-  pull_request:
-    branches: [main]
   pull_request_target:
     branches: [main]
 permissions:
