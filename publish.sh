@@ -26,10 +26,18 @@ for pack in submissions/*.skyforge; do
   node -e 'process.exit(Object.hasOwn(JSON.parse(require("fs").readFileSync("publishers.json", "utf-8")), process.argv[1]) ? 0 : 1)' "$publisher" ||
     { echo "$name: nobody has the publisher name \"$publisher\" yet. First: ./publish.sh --publisher $publisher <github user>"; exit 1; }
 done
+# The same checks as on the pull request, again: a pull request could have changed its own, or been merged without them
+for pack in submissions/*.skyforge; do
+  publisher="$(basename "$pack")"; publisher="${publisher%%.*}"
+  owner="$(node -e 'console.log(JSON.parse(require("fs").readFileSync("publishers.json", "utf-8"))[process.argv[1]][0])' "$publisher")"
+  echo "Checking $pack"
+  echo "$pack" | GITHUB_STEP_SUMMARY= node scripts/check.mjs . . "$owner" || { echo "Nothing was published."; exit 1; }
+done
 for pack in submissions/*.skyforge; do
   sky pack registry add "$PWD/$pack" "$PWD/public/community"
   rm "$pack"
 done
 sky pack registry index "$PWD/public/community" --key "$key"
+node scripts/check-list.mjs .
 echo
 echo "Now commit, push and merge. The site reads it from GitHub: live in about 5 minutes, without a deploy."

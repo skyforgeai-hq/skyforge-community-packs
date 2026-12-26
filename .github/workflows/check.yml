@@ -1,18 +1,18 @@
-# Checks a pack someone sent, with the checks from main, a read-only token and no secrets.
-# A pull request can change this file for its own run: never approve the run of one that touches .github/.
+# Runs on every pull request, with the checks from main, a read-only token and no secrets. "Check pack" is required
+# to merge (ruleset Protect main), so it must always run: no path filter and no condition on the job.
+# A pull request can change this file for its own run: never approve the run of one that touches .github/. That can't
+# publish anything by itself: publish.sh checks each pack again on the maintainer's computer before it signs.
 # So in the repo's Settings, Actions, General: require approval for all external contributors.
 # Don't change this to pull_request_target.
 name: Check pack
 on:
   pull_request:
     branches: [main]
-    paths: ["submissions/**"]
 permissions:
   contents: read
 jobs:
   check:
-    # Packs come from forks. Our own branches are maintenance
-    if: github.event.pull_request.head.repo.fork
+    name: Check pack
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -20,15 +20,32 @@ jobs:
         with: { ref: "${{ github.event.pull_request.base.sha }}", path: main, fetch-depth: 0, persist-credentials: false }
       - uses: actions/checkout@v5
         with: { ref: "${{ github.event.pull_request.head.sha }}", path: pr, fetch-depth: 0, persist-credentials: false }
-      - run: |
-          npm install -g @skyforgeai/skyforge
-          skyforge --help 2>&1 | grep -q "skyforge pack" || { echo "::error::Sharing packs opens with the next SkyForge release. Please send this again then."; exit 1; }
-      - name: Check
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: What changed
+        id: changed
         env:
-          AUTHOR: ${{ github.event.pull_request.user.login }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           git -C pr fetch -q "$PWD/main" HEAD
-          git -C pr diff --name-only "$BASE...$HEAD" > changed.txt
-          node main/scripts/check.mjs main pr "$AUTHOR" < changed.txt
+          git -C pr diff --name-only --no-renames "$BASE...$HEAD" > changed.txt
+          git -C pr diff --name-only --no-renames --diff-filter=d "$BASE...$HEAD" -- submissions ':!submissions/.gitkeep' > sent.txt
+          cat changed.txt
+          if [ -s sent.txt ]; then echo "pack=yes" >> "$GITHUB_OUTPUT"; fi
+      # A pack someone sends
+      - name: Get SkyForge
+        if: steps.changed.outputs.pack == 'yes'
+        run: |
+          npm install -g @skyforgeai/skyforge
+          skyforge --help 2>&1 | grep -q "skyforge pack" || { echo "::error::Sharing packs opens with the next SkyForge release. Please send this again then."; exit 1; }
+      - name: Check the pack
+        if: steps.changed.outputs.pack == 'yes'
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: node main/scripts/check.mjs main pr "$AUTHOR" < changed.txt
+      # Always: nobody but a maintainer changes what's published
+      - name: Check the published list
+        run: |
+          [ -f main/scripts/check-list.mjs ] || { echo "main has no check-list.mjs yet"; exit 0; }
+          node main/scripts/check-list.mjs pr main
