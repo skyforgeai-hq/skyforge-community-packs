@@ -8,6 +8,8 @@ A pack holds agents and skills for ServiceNow: instructions, never code.
 
 ## Share your pack
 
+New to this? The [full guide](https://skyforgeai.app/docs/use/publish-a-pack) goes from idea to published, with an example. In short:
+
 1. In SkyForge, open **Packs**, then **My packs**. Make your pack and test it on a real instance.
 2. Choose **Share with everyone**, and download the file.
 3. [Make your own copy of this repo](https://github.com/skyforgeai-hq/skyforge-community-packs/fork) with **Create fork**. You need a free GitHub account, nothing else. If you already have a copy, open it and choose **Sync fork**.
@@ -27,7 +29,7 @@ A pack holds agents and skills for ServiceNow: instructions, never code.
 - It's yours to share. No text copied from others unless their licence allows it, and then with their name.
 - **Nothing private**: no customer names, instance addresses, sys_ids, emails, passwords or internal documents.
 - A licence, a category, an address for problems, and at least one example.
-- Agents that only look are set to "Only looks".
+- Agents that only look are set to "Only looks" ("ServiceNow research only" on the Agents page).
 - Agents that change things show a plan and ask first.
 
 We don't accept packs that try to get around SkyForge's rules or approvals, collect data, hide what they do, or advertise.
