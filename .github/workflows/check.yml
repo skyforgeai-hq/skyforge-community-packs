@@ -1,19 +1,21 @@
-# Runs by itself on every pull request. "Check pack" is required to merge (ruleset Protect main), so it must always
-# run: no path filter and no condition on the job.
+# "Check pack" is required to merge (ruleset Protect main), so it must always run: no path filter and no condition on
+# the job. For people from outside it waits until a maintainer chooses "Approve and run" (Settings, Actions, General:
+# approval for all external contributors).
 #
-# pull_request_target uses this file and the scripts from main, so a pull request can't change its own checks. It's only
-# safe because of three rules. Keep them:
-#   1. Nothing from the pull request is ever run, installed or sourced. Its files are only read.
-#   2. A read-only token, no secrets, no cache.
-#   3. Text from the pull request goes in through env, never into a script with ${{ }}.
+# The scripts come from main. A pull request could change this file for its own run: don't approve one that touches
+# .github/. Even then nothing gets published: publish.sh checks each pack again on the maintainer's computer.
+#
+# Not pull_request_target: it would run without approval, but GitHub blocks it in public repos since 2 December 2026.
+# Nothing from the pull request is ever run, installed or sourced. Its files are only read, and its text goes in through
+# env, never into a script with ${{ }}.
 name: Check pack
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
 permissions:
   contents: read
 concurrency:
-  group: check-${{ github.event_name }}-${{ github.event.pull_request.number }}
+  group: check-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
   check:
