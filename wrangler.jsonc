@@ -1,0 +1,12 @@
+// https://packs.skyforgeai.app/community/*: packs people share under their own name. Static files only.
+// The rest of packs.skyforgeai.app is the Worker skyforgeai-packs (repo skyforgeai-hq/skyforge-packs). This route is
+// more specific than that Worker's domain, and routes win over custom domains, so /community/* is answered here.
+// Deployed by Cloudflare (Workers Builds) on every push to main, with: npx wrangler deploy
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "skyforgeai-community-packs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "packs.skyforgeai.app/community/*", "zone_name": "skyforgeai.app" }],
+  "assets": { "directory": "./public" }
+}

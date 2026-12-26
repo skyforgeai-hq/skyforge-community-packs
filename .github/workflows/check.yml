@@ -1,0 +1,30 @@
+# Checks a pack someone sent. Runs with no secrets and a read-only token, and with the checks from main:
+# a pull request can't change them. Don't change this to pull_request_target.
+# In the repo's Settings, Actions, General: require approval for all external contributors.
+name: Check pack
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    # Our own publishing changes public/, not submissions/
+    if: github.event.pull_request.author_association != 'OWNER' && github.event.pull_request.author_association != 'MEMBER'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: "${{ github.event.pull_request.base.sha }}", path: main, persist-credentials: false }
+      - uses: actions/checkout@v5
+        with: { ref: "${{ github.event.pull_request.head.sha }}", path: pr, fetch-depth: 0, persist-credentials: false }
+      - run: npm install -g @skyforgeai/skyforge
+      - name: Check
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git -C pr fetch -q https://github.com/${{ github.repository }} "$BASE"
+          git -C pr diff --name-only "$BASE...$HEAD" > changed.txt
+          node main/scripts/check.mjs main pr "$AUTHOR" < changed.txt

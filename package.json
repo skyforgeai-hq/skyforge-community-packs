@@ -1,0 +1,7 @@
+{
+  "name": "skyforgeai-community-packs",
+  "private": true,
+  "description": "https://packs.skyforgeai.app/community: packs people share, served by the Cloudflare Worker skyforgeai-community-packs",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev --port 8788" },
+  "devDependencies": { "wrangler": "4.173.1" }
+}
