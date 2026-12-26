@@ -5,14 +5,18 @@ import crypto from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
 
-const KEY = process.env.PACKS_KEY ?? "ed25519:kmcA1oIezScmo2EYHbgHxwqh33MF8dGia0X9tmukdjI="
+// The first is the community key. The second signed the list until 27 December 2026 and goes with the next pull request
+const KEYS = process.env.PACKS_KEY ? [process.env.PACKS_KEY] : ["ed25519:Hc01aYIWI0eKX1hQG8lXZNW34CnF1kUqNMrgwgejpx0=", "ed25519:kmcA1oIezScmo2EYHbgHxwqh33MF8dGia0X9tmukdjI="]
 const [now, before] = process.argv.slice(2)
 const problems = []
 const at = (root, ...rest) => path.join(root, "public/community", ...rest)
 const raw = fs.readFileSync(at(now, "index.json"))
-const spki = Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), Buffer.from(KEY.slice(8), "base64")])
-const key = crypto.createPublicKey({ key: spki, format: "der", type: "spki" })
-if (!crypto.verify(null, raw, key, Buffer.from(fs.readFileSync(at(now, "index.sig"), "utf-8").trim(), "base64"))) problems.push("The list isn't signed with SkyForge's key. Only a maintainer can publish, with ./publish.sh")
+const signature = Buffer.from(fs.readFileSync(at(now, "index.sig"), "utf-8").trim(), "base64")
+const signedWith = (key) => {
+  const spki = Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), Buffer.from(key.slice(8), "base64")])
+  return crypto.verify(null, raw, crypto.createPublicKey({ key: spki, format: "der", type: "spki" }), signature)
+}
+if (!KEYS.some(signedWith)) problems.push("The list isn't signed with SkyForge's key. Only a maintainer can publish, with ./publish.sh")
 
 const files = (list) => new Map(list.packs.flatMap((p) => p.versions.flatMap((v) => v.files.map((f) => [`${p.id}/${v.version}/${f.path}`, f.sha256]))))
 const listed = files(JSON.parse(raw))
