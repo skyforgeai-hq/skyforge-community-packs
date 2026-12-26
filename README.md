@@ -15,7 +15,7 @@ New to this? The [full guide](https://skyforgeai.app/docs/use/publish-a-pack) go
 3. [Make your own copy of this repo](https://github.com/skyforgeai-hq/skyforge-community-packs/fork) with **Create fork**. You need a free GitHub account, nothing else. If you already have a copy, open it and choose **Sync fork**.
 4. In your copy, open `submissions`, then **Add file**, **Upload files**. Drop the file there and choose **Commit changes**.
 5. Choose **Contribute**, then **Open pull request** and **Create pull request**.
-6. Checks run by themselves. A pack can't be merged until they pass. If something's missing, upload a corrected file to the same folder and delete the old one.
+6. Checks run once a maintainer allows them. A pack can't be merged until they pass. If something's missing, upload a corrected file to the same folder and delete the old one.
 7. We read it and answer in the pull request.
 
 ## Your name
@@ -44,7 +44,7 @@ Being listed means that we read it. It isn't a promise that it's right for you: 
 
 ## For maintainers
 
-The checks run by themselves, with the copy on `main`, so nobody can change them in their own pull request. When **Check pack** is green:
+Choose **Approve and run** on the pull request, unless it changes something in `.github/`: then close it. The rest is checked for you. When **Check pack** is green:
 
 1. **Read it.** Open the pull request's **Checks**, then **Summary**: everything in the pack, with what to look at. Install the file and run the examples on a development instance. No check can tell whether a pack is good, or safe in ServiceNow.
 2. **Merge** the packs you accept. Nothing is live yet.
