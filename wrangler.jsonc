@@ -14,7 +14,7 @@
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
   "vars": {
     "SOURCE": "https://raw.githubusercontent.com/skyforgeai-hq/skyforge-community-packs/main/public/community",
-    "KEY": "ed25519:kmcA1oIezScmo2EYHbgHxwqh33MF8dGia0X9tmukdjI="
+    "KEY": "ed25519:Hc01aYIWI0eKX1hQG8lXZNW34CnF1kUqNMrgwgejpx0="
   },
   "observability": { "enabled": true }
 }

@@ -21,7 +21,7 @@ sky() {
 }
 
 [ -z "$(git status --porcelain)" ] || stop "There are other changes in this folder. Commit them or undo them first (git status shows them)."
-key="${SKYFORGE_PACKS_KEY:-$HOME/.skyforge-keys/packs.pem}"
+key="${SKYFORGE_COMMUNITY_KEY:-$HOME/.skyforge-keys/community-packs.pem}"
 [ -f "$key" ] || stop "No signing key at $key. Only a maintainer can publish."
 git checkout -q main
 git pull -q --ff-only

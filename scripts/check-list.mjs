@@ -5,8 +5,7 @@ import crypto from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
 
-// The first is the community key. The second signed the list until 27 December 2026 and goes with the next pull request
-const KEYS = process.env.PACKS_KEY ? [process.env.PACKS_KEY] : ["ed25519:Hc01aYIWI0eKX1hQG8lXZNW34CnF1kUqNMrgwgejpx0=", "ed25519:kmcA1oIezScmo2EYHbgHxwqh33MF8dGia0X9tmukdjI="]
+const KEYS = process.env.PACKS_KEY ? [process.env.PACKS_KEY] : ["ed25519:Hc01aYIWI0eKX1hQG8lXZNW34CnF1kUqNMrgwgejpx0="]
 const [now, before] = process.argv.slice(2)
 const problems = []
 const at = (root, ...rest) => path.join(root, "public/community", ...rest)
