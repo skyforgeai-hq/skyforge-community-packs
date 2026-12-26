@@ -2,6 +2,8 @@
 
 Packs that people share with everyone who uses [SkyForge](https://skyforgeai.app). They show in SkyForge under **Packs → Browse** and on [packs.skyforgeai.app](https://packs.skyforgeai.app), under the author's name.
 
+> **Opening soon.** Sharing needs the next SkyForge release, the first one with Packs. Until then, pull requests with packs can't be checked.
+
 A pack holds agents and skills for ServiceNow: instructions, never code.
 
 ## Share your pack
@@ -24,7 +26,7 @@ A pack holds agents and skills for ServiceNow: instructions, never code.
 - It does what it says, and you've run every example.
 - It's yours to share. No text copied from others unless their licence allows it, and then with their name.
 - **Nothing private**: no customer names, instance addresses, sys_ids, emails, passwords or internal documents.
-- A licence, an address for problems, and at least one example.
+- A licence, a category, an address for problems, and at least one example.
 - Agents that only look are set to "Only looks".
 - Agents that change things show a plan and ask first.
 
@@ -40,6 +42,7 @@ Being listed means that we read it. It isn't a promise that it's right for you: 
 
 ## For maintainers
 
+0. Look at **Files changed** first: exactly one new file in `submissions/`. Never allow the checks of a pull request that touches `.github/`.
 1. Open the pull request's **Checks**, then **Summary**: everything in the pack, with what to look at.
 2. Read all of it. Install the file and run the examples on a development instance.
 3. Merge. Nothing is live yet: a pack isn't listed until the list is signed.

@@ -8,6 +8,8 @@ import path from "node:path"
 const [main, pr, author] = process.argv.slice(2)
 const changed = fs.readFileSync(0, "utf-8").split("\n").filter(Boolean)
 const RESERVED = ["skyforge", "servicenow", "community", "official", "admin", "anthropic", "openai", "microsoft", "google"]
+// CATEGORIES in SkyForge: packages/opencode/src/pack/schema.ts
+const CATEGORIES = ["cmdb", "itsm", "itom", "csm", "hrsd", "catalog", "reporting", "ai", "development", "security", "other"]
 const problems = []
 const notes = []
 const report = []
@@ -54,6 +56,7 @@ for (const file of files.slice(0, 1)) {
   if (path.basename(file) !== `${manifest.id}-${manifest.version}.skyforge`) problems.push(`The file must be named ${word(`${manifest.id}-${manifest.version}.skyforge`)}`)
   if (fs.existsSync(path.join(main, "public/community/packs", manifest.id, manifest.version))) problems.push(`${word(`${manifest.id} ${manifest.version}`)} is already published. Give it a new version`)
   if (!manifest.license) problems.push("It needs a licence, such as Apache-2.0 or MIT")
+  if (!CATEGORIES.includes(manifest.category)) problems.push(`It needs a category: ${CATEGORIES.join(", ")}. In SkyForge it's on the Details step`)
   if (!manifest.support) problems.push("It needs an address for reporting problems")
   if (!manifest.try?.length) problems.push("It needs at least one example request")
 
