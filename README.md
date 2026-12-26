@@ -49,3 +49,8 @@ Being listed means that we read it. It isn't a promise that it's right for you: 
 4. Pull, then `./publish.sh --publisher <name> <github user>` for a new publisher, and `./publish.sh`. Commit and push.
 
 The signing key is the same as for [SkyForge's own packs](https://packs.skyforgeai.app). It's never in this repo or on GitHub.
+
+## Licence
+
+- **Packs** belong to the people who made them. Each has its own licence, in its `pack.json` and on its page.
+- **Everything else here** is [Apache 2.0](LICENSE), copyright 2026 SkyForge. It doesn't cover the SkyForge name and logo.
