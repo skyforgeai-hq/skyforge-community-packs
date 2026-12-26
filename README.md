@@ -2,15 +2,13 @@
 
 Packs that people share with everyone who uses [SkyForge](https://skyforgeai.app). They show in SkyForge under **Packs → Browse** and on [packs.skyforgeai.app](https://packs.skyforgeai.app), under the author's name.
 
-> **Opening soon.** Sharing needs the next SkyForge release, the first one with Packs. Until then, pull requests with packs can't be checked.
-
 A pack holds agents and skills for ServiceNow: instructions, never code.
 
 ## Share your pack
 
 New to this? The [full guide](https://skyforgeai.app/docs/use/publish-a-pack) goes from idea to published, with an example. In short:
 
-1. In SkyForge, open **Packs**, then **My packs**. Make your pack and test it on a real instance.
+1. In SkyForge 6.10.0 or newer, open **Packs**, then **My packs**. Make your pack and test it on a real instance.
 2. Choose **Share with everyone**, and download the file.
 3. [Make your own copy of this repo](https://github.com/skyforgeai-hq/skyforge-community-packs/fork) with **Create fork**. You need a free GitHub account, nothing else. If you already have a copy, open it and choose **Sync fork**.
 4. In your copy, open `submissions`, then **Add file**, **Upload files**. Drop the file there and choose **Commit changes**.

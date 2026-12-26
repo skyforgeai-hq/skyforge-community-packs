@@ -56,9 +56,7 @@ jobs:
           fi
       - name: Get SkyForge
         if: steps.changed.outputs.pack == 'yes'
-        run: |
-          npm install -g @skyforgeai/skyforge
-          skyforge --help 2>&1 | grep -q "skyforge pack" || { echo "::error::Sharing packs opens with the next SkyForge release. Please send this again then."; exit 1; }
+        run: npm install -g @skyforgeai/skyforge
       - name: Check the pack
         if: steps.changed.outputs.pack == 'yes'
         run: node main/scripts/check.mjs main pr "$AUTHOR" < changed.txt
