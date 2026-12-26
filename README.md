@@ -15,7 +15,7 @@ New to this? The [full guide](https://skyforgeai.app/docs/use/publish-a-pack) go
 3. [Make your own copy of this repo](https://github.com/skyforgeai-hq/skyforge-community-packs/fork) with **Create fork**. You need a free GitHub account, nothing else. If you already have a copy, open it and choose **Sync fork**.
 4. In your copy, open `submissions`, then **Add file**, **Upload files**. Drop the file there and choose **Commit changes**.
 5. Choose **Contribute**, then **Open pull request** and **Create pull request**.
-6. Checks run after a maintainer allows them. If something's missing, upload a corrected file to the same folder and delete the old one.
+6. Checks run after a maintainer allows them. A pack can't be merged until they pass. If something's missing, upload a corrected file to the same folder and delete the old one.
 7. We read it and answer in the pull request.
 
 ## Your name
@@ -47,8 +47,8 @@ Being listed means that we read it. It isn't a promise that it's right for you: 
 0. Look at **Files changed** first: exactly one new file in `submissions/`. Never allow the checks of a pull request that touches `.github/`.
 1. Open the pull request's **Checks**, then **Summary**: everything in the pack, with what to look at.
 2. Read all of it. Install the file and run the examples on a development instance.
-3. Merge. Nothing is live yet: a pack isn't listed until the list is signed.
-4. Pull, then `./publish.sh --publisher <name> <github user>` for a new publisher, and `./publish.sh`. Commit and push. It's live about 5 minutes after it's on `main`, without a deploy: the Worker (`src/worker.js`) reads the list and packs from this repo, and serves only what matches the signature.
+3. Merge: GitHub allows it only when **Check pack** is green. Nothing is live yet: a pack isn't listed until the list is signed.
+4. Pull, then `./publish.sh --publisher <name> <github user>` for a new publisher, and `./publish.sh`. Commit and push. It's live about 5 minutes after it's on `main`, without a deploy. `publish.sh` runs the same checks again before it signs. The Worker (`src/worker.js`) reads the list and packs from this repo, and serves only what matches the signature.
 
 Changed the Worker? `npm install`, then `npm test`.
 

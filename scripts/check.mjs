@@ -34,7 +34,10 @@ for (const file of files.slice(0, 1)) {
   if (!stat?.isFile()) { problems.push(`${word(file)} isn't a file`); continue }
   if (stat.size > 2 * 1024 * 1024) { problems.push(`${word(file)} is over 2 MB`); continue }
 
-  const cli = (...args) => execFileSync("skyforge", ["pack", ...args], { encoding: "utf-8", stdio: ["ignore", "pipe", "pipe"], timeout: 120_000 })
+  // publish.sh runs this too, maybe with a checkout of SkyForge
+  const repo = process.env.SKYFORGE_REPO
+  const [bin, ...first] = repo ? ["bun", "run", "--cwd", path.join(repo, "packages/opencode"), "--conditions=browser", "src/index.ts"] : ["skyforge"]
+  const cli = (...args) => execFileSync(bin, [...first, "pack", ...args], { encoding: "utf-8", stdio: ["ignore", "pipe", "pipe"], timeout: 120_000 })
   try {
     cli("validate", path.resolve(at))
   } catch (err) {
