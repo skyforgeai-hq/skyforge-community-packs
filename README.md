@@ -52,7 +52,7 @@ Choose **Approve and run** on the pull request, unless it changes something in `
 
 The Worker (`src/worker.js`) reads the list and packs from this repo, and serves only what matches the signature. Changed the Worker? `npm install`, then `npm test`.
 
-The signing key is the same as for [SkyForge's own packs](https://packs.skyforgeai.app). It's never in this repo or on GitHub.
+The list has its own signing key, another one than [SkyForge's own packs](https://packs.skyforgeai.app). It's never in this repo or on GitHub.
 
 ## Licence
 
