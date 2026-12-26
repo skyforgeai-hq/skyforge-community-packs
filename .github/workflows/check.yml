@@ -1,30 +1,34 @@
-# Checks a pack someone sent. Runs with no secrets and a read-only token, and with the checks from main:
-# a pull request can't change them. Don't change this to pull_request_target.
-# In the repo's Settings, Actions, General: require approval for all external contributors.
+# Checks a pack someone sent, with the checks from main, a read-only token and no secrets.
+# A pull request can change this file for its own run: never approve the run of one that touches .github/.
+# So in the repo's Settings, Actions, General: require approval for all external contributors.
+# Don't change this to pull_request_target.
 name: Check pack
 on:
   pull_request:
     branches: [main]
+    paths: ["submissions/**"]
 permissions:
   contents: read
 jobs:
   check:
-    # Our own publishing changes public/, not submissions/
-    if: github.event.pull_request.author_association != 'OWNER' && github.event.pull_request.author_association != 'MEMBER'
+    # Packs come from forks. Our own branches are maintenance
+    if: github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-        with: { ref: "${{ github.event.pull_request.base.sha }}", path: main, persist-credentials: false }
+        with: { ref: "${{ github.event.pull_request.base.sha }}", path: main, fetch-depth: 0, persist-credentials: false }
       - uses: actions/checkout@v5
         with: { ref: "${{ github.event.pull_request.head.sha }}", path: pr, fetch-depth: 0, persist-credentials: false }
-      - run: npm install -g @skyforgeai/skyforge
+      - run: |
+          npm install -g @skyforgeai/skyforge
+          skyforge --help 2>&1 | grep -q "skyforge pack" || { echo "::error::Sharing packs opens with the next SkyForge release. Please send this again then."; exit 1; }
       - name: Check
         env:
           AUTHOR: ${{ github.event.pull_request.user.login }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          git -C pr fetch -q https://github.com/${{ github.repository }} "$BASE"
+          git -C pr fetch -q "$PWD/main" HEAD
           git -C pr diff --name-only "$BASE...$HEAD" > changed.txt
           node main/scripts/check.mjs main pr "$AUTHOR" < changed.txt
