@@ -24,7 +24,7 @@ A pack holds agents and skills for ServiceNow: instructions, never code.
 - It does what it says, and you've run every example.
 - It's yours to share. No text copied from others unless their licence allows it, and then with their name.
 - **Nothing private**: no customer names, instance addresses, sys_ids, emails, passwords or internal documents.
-- A licence, an address for problems, and at least one example.
+- A licence, a category, an address for problems, and at least one example.
 - Agents that only look are set to "Only looks".
 - Agents that change things show a plan and ask first.
 
