@@ -48,7 +48,9 @@ Being listed means that we read it. It isn't a promise that it's right for you: 
 1. Open the pull request's **Checks**, then **Summary**: everything in the pack, with what to look at.
 2. Read all of it. Install the file and run the examples on a development instance.
 3. Merge. Nothing is live yet: a pack isn't listed until the list is signed.
-4. Pull, then `./publish.sh --publisher <name> <github user>` for a new publisher, and `./publish.sh`. Commit and push.
+4. Pull, then `./publish.sh --publisher <name> <github user>` for a new publisher, and `./publish.sh`. Commit and push. It's live about 5 minutes after it's on `main`, without a deploy: the Worker (`src/worker.js`) reads the list and packs from this repo, and serves only what matches the signature.
+
+Changed the Worker? `npm install`, then `npm test`.
 
 The signing key is the same as for [SkyForge's own packs](https://packs.skyforgeai.app). It's never in this repo or on GitHub.
 
